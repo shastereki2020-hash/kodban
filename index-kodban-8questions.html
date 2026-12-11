@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>کُدبان | مأموریت نجات کد</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:20px 14px;font-family:Tahoma,sans-serif;background:#10152F;color:#fff;min-height:100vh;height:auto;overflow-y:auto;line-height:1.9}.container{max-width:900px;margin:auto}
+.hero{text-align:center;padding:20px 12px 12px;background:radial-gradient(ellipse at center,#442078,#211445 55%,#10152F);border-radius:22px}
+.brand-emblem{width:100px;height:100px;margin:auto;display:flex;align-items:center;justify-content:center;background:linear-gradient(145deg,#FFCB55,#FF7518,#D92D32);clip-path:polygon(50% 0%,91% 18%,100% 65%,50% 100%,0% 65%,9% 18%)}
+.brand-inner{width:80px;height:80px;background:#17152F;clip-path:polygon(50% 0%,91% 18%,100% 65%,50% 100%,0% 65%,9% 18%);display:flex;align-items:center;justify-content:center}
+.brand-code{color:#FFB52E;font-size:28px;font-weight:900;direction:ltr}
+.hero-tagline{color:#FFE3C2;font-size:16px;font-weight:bold;margin:12px 0 4px}
+.kodban-robot{width:145px;max-width:65%;filter:drop-shadow(0 0 18px #00E5FF88);animation:float 3s infinite ease-in-out}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+
+/* صفحه ورود: تصویر با نسبت اصلی نمایش داده می‌شود و کنترل‌ها زیر آن هستند */
+.game-splash{width:100%;max-width:1000px;margin:18px auto 28px;overflow:hidden;border-radius:22px;background:#17152F;border:2px solid #FF8B27;box-shadow:0 15px 40px #FF751833}
+.cover-image{display:block;width:100%;height:auto;max-width:100%;object-fit:contain}
+.splash-controls{display:flex;flex-direction:column;align-items:center;gap:10px;padding:18px 14px 22px;text-align:center;background:linear-gradient(145deg,#211945,#10152F)}
+.splash-controls p{color:white;font-size:15px;font-weight:bold;margin:0}
+#student-name{width:90%;max-width:340px;padding:13px;border-radius:12px;border:2px solid #FFB52E;font-family:Tahoma,sans-serif;font-size:16px;text-align:center;outline:none}
+#student-name:focus{border-color:#54E9FF;box-shadow:0 0 0 3px #54E9FF33}
+.enter-game{background:linear-gradient(110deg,#FFB52E,#FF5B22);color:#24112A;font-size:18px;font-weight:bold;padding:13px 34px;min-width:240px;border:2px solid #FFE3A0;border-radius:16px;box-shadow:0 0 22px #FF751899;cursor:pointer;transition:all .25s ease}
+.enter-game:hover{transform:translateY(-3px);box-shadow:0 0 30px #FFB52EAA}
+
+/* وضعیت بازی */
+#status,#game,#result{display:none}
+#game{
+ width:100%;
+ min-height:300px;
+ height:auto;
+ overflow:visible;
+}
+
+.mission-card{
+ width:100%;
+ height:auto;
+ min-height:300px;
+ max-height:none;
+ overflow:visible;
+}
+.card{background:#fff;color:#172B43;border-radius:20px;padding:24px;margin:20px 0;box-shadow:0 12px 30px #07162955}
+#status{background:linear-gradient(120deg,#153957,#20566C);color:white;border:1px solid #55E0D055}
+.status-top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-weight:bold}
+.progress{height:13px;background:#E4EBF1;border-radius:20px;overflow:hidden;margin-top:15px}
+#bar{height:100%;width:0%;background:linear-gradient(90deg,#00C9D8,#FFB52E);border-radius:20px;transition:width .4s ease}
+.progress-caption{display:flex;justify-content:space-between;color:#D7F5FF;font-size:12px;margin-top:6px}
+
+/* محیط مأموریت */
+.mission-header{text-align:center;margin:25px 0}
+.mission-header h2{color:#FF9D32;font-size:27px}
+.mission-header p{color:#D7D9FF}
+.mission-card{background:linear-gradient(145deg,#29204F,#17152F);border:2px solid #FF9638;border-radius:22px;padding:25px;color:white;box-shadow:0 0 25px #FF7B3033;animation:appear .4s ease}@keyframes appear{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.level-label{display:inline-block;background:#FF7138;color:#1B1230;padding:7px 15px;border-radius:20px;font-weight:bold}
+.mission-card h3{color:#54E9FF;font-size:22px}
+#question-text{line-height:2.1;font-size:16px;white-space:pre-line}
+#code-box{direction:ltr;text-align:left;white-space:pre-wrap;background:#101329;color:#FFD166;padding:16px;border-radius:12px;border:1px solid #555080;overflow-x:auto;font-size:15px;line-height:1.8;margin-top:15px}
+
+/* گزینه‌ها */
+.options-list{display:grid;gap:13px;margin-top:22px}
+.option{width:100%;text-align:right;padding:15px 18px;border-radius:15px;border:2px solid #62578A;background:linear-gradient(120deg,#332B59,#252044);color:white;font-family:inherit;font-size:16px;line-height:2;white-space:pre-wrap;direction:rtl;cursor:pointer;transition:.25s}
+.option:hover:not(:disabled){border-color:#FFB52E;background:#453765;transform:translateX(-4px)}
+.option.correct{background:linear-gradient(120deg,#176B52,#124C43);border-color:#39E6A0}
+.option.wrong{background:linear-gradient(120deg,#8C303D,#542536);border-color:#FF6474}
+.option:disabled{opacity:1;cursor:default}
+
+/* بازخورد */
+#feedback{display:none;padding:20px;border-radius:16px;margin-top:22px;line-height:2.2;font-size:15px;color:white;white-space:pre-line;border:1px solid #ffffff44;box-shadow:0 8px 22px #00000030;animation:feedbackAppear .35s ease}
+@keyframes feedbackAppear{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+/* دکمه‌ها */
+.mission-actions{display:flex;justify-content:space-between;gap:12px;margin-top:20px}
+.mission-actions button,.primary{padding:12px 20px;border:none;border-radius:12px;background:linear-gradient(90deg,#FF7138,#FFB13B);color:#21142D;font-weight:bold;font-size:15px;cursor:pointer;transition:.2s}
+.mission-actions button:hover:not(:disabled),.primary:hover{transform:translateY(-2px);box-shadow:0 5px 15px #FF963855}
+.mission-actions button:disabled{opacity:.4;cursor:not-allowed}
+
+/* نتیجه نهایی و کارنامه */
+#result{text-align:center;background:linear-gradient(145deg,#FFFFFF,#E9F5F2);color:#17344F;border:2px solid #D5B65D;box-shadow:0 12px 35px #00000035}
+#result h2{color:#087F76}
+#finalScore{color:#173D5B;font-size:26px}
+.performance-rank{display:inline-block;padding:9px 24px;margin:12px auto;border-radius:30px;background:linear-gradient(120deg,#FFF0C2,#FFE0A0);color:#79500B;border:1px solid #E9BC58;font-weight:bold;font-size:17px}
+.result-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:25px 0}
+.stat-box{background:#E8F2F4;border-radius:14px;padding:15px 8px;border:1px solid #D4E5E8}
+.stat-number{display:block;font-size:25px;color:#087F76;font-weight:bold}
+.stat-title{font-size:13px;color:#36566A}
+.trophy{font-size:65px}
+#message{font-size:16px;line-height:2}
+#student-display{font-weight:bold;color:#087F76;font-size:18px}
+
+/* جدول رتبه‌بندی */
+.leaderboard{margin:25px 0;padding:20px;background:#F0F7F8;border:2px solid #D5B65D;border-radius:18px;text-align:right}
+.leaderboard h3{color:#087F76;text-align:center;margin-top:0}
+.leaderboard p{text-align:center;color:#567080;font-size:13px}
+#leaderboard-list{padding-right:30px;margin-bottom:0}
+#leaderboard-list li{padding:10px;margin:8px 0;border-radius:10px;background:white;color:#17344F;font-weight:bold;border:1px solid #DCE8E9}
+#leaderboard-list li:first-child{background:#FFF0C2;border-color:#E9BC58}
+.no-print{margin:8px}
+button:focus-visible{outline:3px solid #54E9FF;outline-offset:3px}
+
+@media(max-width:600px){
+ body{padding:10px}
+ .hero{padding:14px 5px 8px}
+ .brand-emblem{width:86px;height:86px}
+ .brand-inner{width:70px;height:70px}
+ .brand-code{font-size:24px}
+ .hero-tagline{font-size:14px}
+ .kodban-robot{width:120px}
+ .mission-card{padding:16px}
+ .mission-header h2{font-size:22px}
+ .mission-actions{flex-direction:column}
+ .mission-actions button{width:100%}
+ .option{font-size:16px;padding:14px}
+#code-box{font-size:15px;padding:14px}
+ .result-stats{grid-template-columns:repeat(2,1fr);gap:7px}
+ .stat-box{padding:10px 4px}
+ .stat-number{font-size:21px}
+ .stat-title{font-size:11px}
+ .splash-controls{padding:15px 10px 18px}
+ .enter-game{min-width:205px;font-size:16px;padding:11px 22px}
+}
+@media print{
+ @page{size:A4 portrait;margin:15mm}
+ body{background:white!important;color:#17344F!important;padding:0}
+ body *{visibility:hidden}
+ #result,#result *{visibility:visible}
+ #result{display:block!important;position:absolute;top:0;right:0;width:100%;background:white!important;color:#17344F!important;box-shadow:none;padding:24px}
+ .no-print{display:none!important}
+ .stat-box{background:#F4F8FA!important}
+}
+.learning-goal{
+ text-align:center;
+ font-size:13px;
+ white-space:nowrap;
+ margin:8px 0;
+}
+.creator-info{
+ font-size:12px;
+}
+</style>
+</head>
+<body>
+<div class="container">
+
+<header class="hero">
+ <div class="brand-emblem"><div class="brand-inner"><span class="brand-code">&lt;/&gt;</span></div></div>
+ <p class="hero-tagline">با منطق فکر کن، با کُد راه‌حل بساز!</p>
+
+ <svg class="kodban-robot" viewBox="0 0 260 280" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ربات کدبان">
+  <defs><linearGradient id="bodyGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#B9FFF5"/><stop offset="100%" stop-color="#36BDBA"/></linearGradient></defs>
+  <ellipse cx="130" cy="260" rx="75" ry="12" fill="#00E5FF" opacity=".25"/>
+  <path d="M130 35 V18 M119 18 H141" stroke="#55E0D0" stroke-width="7" stroke-linecap="round"/>
+  <circle cx="130" cy="13" r="9" fill="#F6C85F"/>
+  <rect x="48" y="100" width="164" height="130" rx="38" fill="url(#bodyGrad)" stroke="#E1FFFC" stroke-width="4"/>
+  <rect x="65" y="119" width="130" height="78" rx="23" fill="#102B49"/>.mission-card {
+  <rect x="82" y="140" width="28" height="28" rx="10" fill="#55E0D0"/>
+  <rect x="150" y="140" width="28" height="28" rx="10" fill="#55E0D0"/>
+  <path d="M105 180 Q130 196 155 180" fill="none" stroke="#F6C85F" stroke-width="5" stroke-linecap="round"/>
+  <rect x="91" y="214" width="78" height="30" rx="14" fill="#F6C85F"/>
+  <text x="130" y="234" text-anchor="middle" font-size="13" font-weight="bold" fill="#17334E">CODE</text>
+  <path d="M48 145 H27 V180 H48 M212 145 H233 V180 H212" fill="none" stroke="#55E0D0" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M92 230 L80 255 M168 230 L180 255" stroke="#B9FFF5" stroke-width="13" stroke-linecap="round"/>
+ </svg>
+</header>
+
+<section id="welcome" class="game-splash">
+ <img src="kodban-cover.png" class="cover-image" alt="تصویر آزمایشگاه کدبان">
+<p class="learning-goal">۱۰ مأموریت برای تمرین دستورهای شرطی پایتون</p>
+ <div class="splash-controls">
+  <p>برای شروع مأموریت، نامت را وارد کن:</p>
+  <input id="student-name" type="text" placeholder="نام یا نام مستعار" maxlength="40" autocomplete="off">
+  <button class="enter-game" onclick="startGame()">▶ورود به بازی </button>
+  <div class="creator-info">
+ طراح و مجری: شهلا آسترکی
+ <br>
+ نام مدرسه: هنرستان فاطمه الزهرا 
+ <br>
+ سال تولید: ۱۴۰۵
+ <br>
+  هنرستان فاطمه الزهرا 
+ <br>
+ شهرستان ازنا استان لرستان 
+</div>
+ </div>
+</section>
+
+<div class="card" id="status">
+ <div class="status-top">
+  <span id="level">سؤال ۱ از ۱۰</span>
+  <span>⭐ امتیاز: <b id="score">۰</b></span>
+ </div>
+ <div class="progress"><div id="bar"></div></div>
+ </div>
+
+<div id="game">
+ 
+   <div class="mission-card">
+  <p id="question-text"></p>
+   <div id="options" class="options-list"></div>
+  <p id="feedback"></p>
+  <div class="mission-actions">
+      <button id="next-button" onclick="nextQuestion()" disabled style="display:none">مرحله بعدی ←</button>
+  </div>
+ </div>
+</div>
+
+<div class="card" id="result">
+ <div class="trophy">🏆</div>
+ <h2>بازی به پایان رسید!</h2>
+ <p id="student-display"></p>
+ <h3 id="finalScore"></h3>
+ <div id="performance-rank" class="performance-rank">رتبه عملکرد</div>
+ <div class="result-stats">
+  <div class="stat-box"><span class="stat-number" id="correct-count">۰</span><span class="stat-title">پاسخ صحیح</span></div>
+  <div class="stat-box"><span class="stat-number" id="wrong-count">۰</span><span class="stat-title">پاسخ اشتباه</span></div>
+    <div class="stat-box"><span class="stat-number" id="best-score">۰</span><span class="stat-title">🏆 بهترین رکورد</span></div>
+ </div>
+ <p id="message"></p>
+ <div class="leaderboard">
+  <h3>🏆 قهرمانان آزمایشگاه کُدبان</h3>
+  <p>پنج رکورد برتر این مرورگر</p>
+  <ol id="leaderboard-list"></ol>
+ </div>
+ <button class="primary no-print" onclick="printReport()">🖨️ چاپ کارنامه</button>
+ <button class="primary no-print" onclick="restart()">شروع دوباره 🔄</button>
+</div>
+</div>
+
+<script>
+const questions = [
+ {
+  question:"کدام گزینه بهترین توضیح برای دستور if در پایتون است؟",
+  options:["اجرای همیشگی و بدون شرط دستورات","بررسی یک شرط و اجرای دستورات در صورت درست بودن آن","تکرار چندباره دستورات","نمایش یک تصویر روی صفحه"],
+  answer:1,
+  correct:"دستور if یک شرط را بررسی می‌کند. اگر نتیجه شرط درست باشد، دستورات داخل بلوک آن اجرا می‌شوند."
+ },
+ {
+  question:"خروجی برنامه زیر چیست؟",
+  code:"temperature = 30\n\nif temperature > 25:\n    print('هوا گرم است')\nelse:\n    print('هوا خنک است')",
+  options:["هوا خنک است","هوا گرم است","هیچ پیامی نمایش داده نمی‌شود","هر دو پیام نمایش داده می‌شوند"],
+  answer:1,
+  
+  correct:"چون ۳۰ بزرگ‌تر از ۲۵ است، شرط درست خواهد بود و پیام «هوا گرم است» نمایش داده می‌شود."
+ },
+ {
+  question:"در برنامه‌نویسی، دستور else چه زمانی اجرا می‌شود؟",
+  options:["وقتی شرط if درست باشد","وقتی شرط if نادرست باشد","همیشه قبل از if","فقط هنگام پایان برنامه"],
+  answer:1,
+  
+  correct:"وقتی شرط if نادرست باشد، دستورات داخل بلوک else اجرا می‌شوند؛ البته اگر این بخش در برنامه وجود داشته باشد."
+ },
+ {
+  question:"با اجرای کد زیر، چه عددی نمایش داده می‌شود؟",
+  code:"number = 8\n\nif number % 2 == 0:\n    print(1)\nelse:\n    print(0)",
+  options:["۰","۱","۸","هیچ‌کدام"],
+  answer:1,
+  correct:"باقی‌مانده تقسیم ۸ بر ۲ برابر صفر است؛ پس شرط درست است و عدد ۱ نمایش داده می‌شود."
+ },
+ {
+  question:"اگر نمره دانش‌آموز ۱۵ باشد، خروجی برنامه زیر چیست؟",
+  code:"score = 15\n\nif score >= 10:\n    print('قبول')\nelse:\n    print('مردود')",
+  options:["مردود","قبول","۱۵","هیچ پیامی نمایش داده نمی‌شود"],
+  answer:1,
+  correct:"چون نمره ۱۵ از ۱۰ بیشتر است، شرط برقرار می‌شود و پیام «قبول» نمایش داده خواهد شد."
+ },
+ {
+  question:"در پایتون، علامت == چه کاربردی دارد؟",
+  options:["قرار دادن یک مقدار در متغیر","مقایسه برابر بودن دو مقدار","جمع کردن دو عدد","نمایش نتیجه روی صفحه"],
+  answer:1,
+  correct:"علامت == بررسی می‌کند که دو مقدار با هم برابر هستند یا نه و نتیجه آن درست یا نادرست است."
+ },
+ {
+  question:"در ساختار شرطی زیر، اگر دما ۱۸ باشد چه پیامی نمایش داده می‌شود؟",
+  code:"temperature = 18\n\nif temperature > 30:\n    print('گرم')\nelif temperature >= 15:\n    print('معتدل')\nelse:\n    print('سرد')",
+  options:["گرم","معتدل","سرد","هیچ پیامی نمایش داده نمی‌شود"],
+  answer:1,
+  correct:"شرط اول نادرست است؛ شرط elif بررسی می‌شود و چون ۱۸ بزرگ‌تر یا مساوی ۱۵ است، پیام «معتدل» نمایش داده می‌شود."
+ },
+ {
+  question:"خروجی برنامه زیر چیست؟",
+  code:"has_card = True\nage = 17\n\nif has_card and age >= 16:\n    print('اجازه ورود')\nelse:\n    print('عدم اجازه')",
+  options:["اجازه ورود","عدم اجازه","True","هیچ پیامی نمایش داده نمی‌شود"],
+  answer:0,
+  correct:"چون has_card برابر True است و سن ۱۷ نیز از ۱۶ کمتر نیست، هر دو شرط درست‌اند و پیام «اجازه ورود» نمایش داده می‌شود."
+ },
+  {
+  question:"اگر مقدار hours برابر ۶ باشد، خروجی برنامه چیست؟",
+  code:"hours = 6\n\nif hours >= 5:\n    print('زمان کافی است')\nelse:\n    print('زمان کافی نیست')",
+  options:["زمان کافی نیست","زمان کافی است","۶","هیچ پیامی نمایش داده نمی‌شود"],
+  answer:1,
+  correct:"چون ۶ بزرگ‌تر از ۵ است، شرط درست است و پیام «زمان کافی است» نمایش داده می‌شود."
+ },
+ {
+  question:"اگر مشتری عضو باشگاه نباشد و مبلغ خرید او ۱۲۰ هزار تومان باشد، چه پیامی نمایش داده می‌شود؟",
+  code:"is_member = False\npurchase = 120\n\nif is_member or purchase >= 100:\n    print('تخفیف دارد')\nelse:\n    print('بدون تخفیف')",
+  options:["بدون تخفیف","تخفیف دارد","True","هیچ پیامی نمایش داده نمی‌شود"],
+  answer:1,
+  correct:"عضویت مشتری نادرست است، اما مبلغ خرید ۱۲۰ و بیشتر از ۱۰۰ است؛ بنابراین شرط دوم درست است و پیام «تخفیف دارد» نمایش داده می‌شود."
+ }
+];
+
+let current=0, score=0, studentName="", correctCount=0, wrongCount=0;
+let answered=false;
+
+function faNumber(number){
+ return Number(number).toLocaleString("fa-IR");
+}
+
+function startGame(){
+ const enteredName=document.getElementById("student-name").value.trim();
+ if(!enteredName){
+  alert("لطفاً نام یا نام مستعار خود را وارد کن.");
+  document.getElementById("student-name").focus();
+  return;
+ }
+ studentName=enteredName;
+ document.getElementById("student-display").innerText="دانش‌آموز: "+studentName;
+ current=0; score=0; correctCount=0; wrongCount=0; 
+ document.getElementById("welcome").style.display="none";
+ document.getElementById("result").style.display="none";
+ document.getElementById("status").style.display="block";
+ document.getElementById("game").style.display="block";
+ showQuestion();
+}
+
+function updateStatus(){
+ const completed=correctCount+wrongCount;
+ const percent=Math.round((completed/questions.length)*100);
+ document.getElementById("score").innerText=faNumber(score);
+ document.getElementById("bar").style.width=percent+"%";
+ document.getElementById("level").innerText="سؤال "+faNumber(current+1)+" از "+faNumber(questions.length);
+}
+
+function showQuestion(){
+ const q=questions[current];
+ window.scrollTo({
+ top:document.getElementById("question-text").getBoundingClientRect().top + window.scrollY - 30,
+ behavior:"smooth"
+});
+ answered=false;
+  document.getElementById("question-text").innerText=q.question;
+
+ const oldCode=document.getElementById("code-box");
+ if(oldCode) oldCode.remove();
+
+ if(q.code){
+  const codeBox=document.createElement("pre");
+  codeBox.id="code-box";
+  codeBox.innerText=q.code;
+  document.getElementById("question-text").after(codeBox);
+ }
+
+ const feedback=document.getElementById("feedback");
+ feedback.style.display="none";
+ feedback.innerText="";
+
+ const nextButton=document.getElementById("next-button");
+ nextButton.style.display="none";
+ nextButton.disabled=true;
+
+ 
+
+ const box=document.getElementById("options");
+ box.innerHTML="";
+
+ q.options.forEach((option,index)=>{
+  const btn=document.createElement("button");
+  btn.className="option";
+  btn.innerText=option;
+  btn.onclick=()=>checkAnswer(index);
+  box.appendChild(btn);
+ });
+
+ updateStatus();
+}
+
+function checkAnswer(index){
+ if(answered) return;
+ answered=true;
+ const q=questions[current];
+ const feedback=document.getElementById("feedback");
+ const buttons=document.querySelectorAll("#options .option");
+ buttons.forEach((btn,i)=>{
+  btn.disabled=true;
+  if(i===q.answer) btn.classList.add("correct");
+  if(i===index && index!==q.answer) btn.classList.add("wrong");
+ });
+ feedback.style.display="block";
+ if(index===q.answer){
+  score+=10; correctCount++;
+  feedback.style.background="#176B52";
+  feedback.innerText="🌟 آفرین! پاسخ شما صحیح است.\n\n📘 نکته آموزشی: "+q.correct;
+ }else{
+  wrongCount++;
+  feedback.style.background="#8C303D";
+  feedback.innerText="❌ پاسخ انتخابی شما درست نیست.\n\n✅ پاسخ صحیح: "+q.options[q.answer]+"\n\n📘 نکته آموزشی: "+q.correct;
+ }
+  updateStatus();
+ const nextButton=document.getElementById("next-button");
+ nextButton.style.display="inline-block"; nextButton.disabled=false;
+ nextButton.innerText=current===questions.length-1?"پایان مأموریت 🏆":"سؤال بعدی ←";
+}
+
+
+function nextQuestion(){
+ if(!answered) return;
+ if(current<questions.length-1){
+  current++; showQuestion();
+ }else{
+  finishGame();
+ }
+}
+
+
+function getStudentRecords(){
+ try{
+  const saved=localStorage.getItem("kodbanStudents");
+  if(!saved) return [];
+  const records=JSON.parse(saved);
+  if(!Array.isArray(records)) return [];
+  return records.filter(item=>
+   item &&
+   typeof item.name==="string" &&
+   typeof item.key==="string" &&
+   Number.isFinite(Number(item.score))
+  );
+ }catch(error){
+  return [];
+ }
+}
+function saveStudentRecord(){
+ const records=getStudentRecords();
+ const studentKey=studentName.trim().toLocaleLowerCase("fa");
+ let student=records.find(item=>item.key===studentKey);
+ if(student){
+  student.score=Math.max(Number(student.score)||0,score);
+  student.name=studentName;
+ }else{
+  student={key:studentKey,name:studentName,score:score};
+  records.push(student);
+ }
+ records.sort((a,b)=>Number(b.score)-Number(a.score));
+ try{
+  localStorage.setItem("kodbanStudents",JSON.stringify(records));
+ }catch(error){
+  // اگر ذخیره‌سازی مرورگر در دسترس نباشد، نتیجه همین نوبت همچنان نمایش داده می‌شود.
+ }
+ const best=records.find(item=>item.key===studentKey);
+ document.getElementById("best-score").innerText=faNumber(best?best.score:score);
+ renderLeaderboard(records);
+}
+
+function renderLeaderboard(records=getStudentRecords()){
+ const list=document.getElementById("leaderboard-list");
+ list.innerHTML="";
+ const topStudents=records.slice().sort((a,b)=>Number(b.score)-Number(a.score)).slice(0,5);
+ if(topStudents.length===0){
+  list.innerText="هنوز رکوردی ثبت نشده است.";
+  return;
+ }
+ const medals=["🥇","🥈","🥉","🏅","🏅"];
+ topStudents.forEach((student,index)=>{
+  const item=document.createElement("li");
+  item.textContent=medals[index]+" "+student.name+" — "+faNumber(student.score)+" امتیاز";
+  list.appendChild(item);
+ });
+}
+
+function finishGame(){
+ document.getElementById("game").style.display="none";
+ document.getElementById("result").style.display="block";
+ document.getElementById("bar").style.width="100%";
+ document.getElementById("finalScore").innerText="امتیاز نهایی: "+faNumber(score)+" از ۱۰۰";
+ let rank="";
+ if(score===100) rank="🥇 استاد کُدبان";
+ else if(score>=80) rank="🥈 برنامه‌نویس حرفه‌ای";
+ else if(score>=60) rank="🥉 برنامه‌نویس پرتلاش";
+ else rank="🌱 کارآموز کُدبان";
+ document.getElementById("performance-rank").innerText=rank;
+ document.getElementById("correct-count").innerText=faNumber(correctCount);
+ document.getElementById("wrong-count").innerText=faNumber(wrongCount);
+ 
+ let message="";
+ if(score===100) message="🏆 فوق‌العاده بود! تو تمام مأموریت‌ها را با موفقیت پشت سر گذاشتی. یک برنامه‌نویس توانمند هستی!";
+ else if(score>=60) message="🌟 آفرین! عملکرد خوبی داشتی. با مرور نکته‌های آموزشی می‌توانی به مهارت بیشتری برسی.";
+ else message="💪 تلاش خوبی بود! پیشنهاد می‌کنم نکته‌های آموزشی را دوباره مرور کنی و مأموریت را تکرار کنی.";
+ document.getElementById("message").innerText=message;
+ saveStudentRecord();
+}
+
+function restart(){
+ document.getElementById("result").style.display="none";
+ document.getElementById("status").style.display="none";
+ document.getElementById("game").style.display="none";
+ document.getElementById("welcome").style.display="block";
+ document.getElementById("student-name").value="";
+ document.getElementById("student-name").focus();
+}
+
+function printReport(){
+ if(document.getElementById("result").style.display==="block") window.print();
+}
+</script>
+</body>
+</html>
